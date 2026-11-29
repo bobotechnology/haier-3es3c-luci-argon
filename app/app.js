@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "2.0.3";
+  var APP_VERSION = "2.0.4";
   var GET_URL = "/goform/goform_get_cmd_process";
   var SET_URL = "/goform/goform_set_cmd_process";
   var app = document.getElementById("app");
@@ -169,8 +169,11 @@
     var n=Number(value);
     if (!isFinite(n)) return String(value) + " dB";
     if (n === 255) return "未知";
-    // This firmware exposes the 3GPP +CESQ RSRQ index (0–34), not dB.
-    if (n >= 0 && n <= 34) return (-19.5 + n * 0.5).toFixed(1) + " dB";
+    // HAIER_3ES3C C19P002 only: this firmware exposes the 3GPP +CESQ
+    // RSRQ index (0–34), not a positive dB magnitude.
+    if (n === 0) return "< −19.5 dB";
+    if (n >= 1 && n <= 33) return (-20 + n * 0.5).toFixed(1) + " dB";
+    if (n === 34) return "≥ −3.0 dB";
     return n + " dB";
   }
   function normalizeMac(value) { return String(value||"").trim().toLowerCase(); }
