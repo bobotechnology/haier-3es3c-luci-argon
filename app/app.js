@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "2.0.2";
+  var APP_VERSION = "2.0.3";
   var GET_URL = "/goform/goform_get_cmd_process";
   var SET_URL = "/goform/goform_set_cmd_process";
   var app = document.getElementById("app");
@@ -163,6 +163,15 @@
     if (n === 255) return "未知";
     if (n > 0) n=-n;
     return n + (unit ? " " + unit : "");
+  }
+  function formatRsrq(value) {
+    if (value == null || value === "") return "—";
+    var n=Number(value);
+    if (!isFinite(n)) return String(value) + " dB";
+    if (n === 255) return "未知";
+    // This firmware exposes the 3GPP +CESQ RSRQ index (0–34), not dB.
+    if (n >= 0 && n <= 34) return (-19.5 + n * 0.5).toFixed(1) + " dB";
+    return n + " dB";
   }
   function normalizeMac(value) { return String(value||"").trim().toLowerCase(); }
   function clientMac(client) { return client.mac_addr||client.mac||client.macaddr||""; }
@@ -488,7 +497,7 @@
     return pageHead("概览","",'<button class="btn btn-ghost" data-action="refresh">'+icon("refresh",14)+'刷新</button>')+
       '<div class="overview-stack">'+
       '<section class="cbi-section card"><div class="card-header cbi-section-header"><h2>系统</h2><span class="card-note">/proc · nv</span></div><div class="card-body cbi-section-node">'+detailRows([["主机名",rt.hostname||d.rootdev_friendlyname||"WIFIAdmin","mono"],["型号",model],["固件版本",d.cr_version||rt.firmware,"mono"],["内核版本",rt.kernel||"不可用","mono"],["本地时间",localTime,"mono"],["运行时间",rt.uptime_seconds!=null?formatDuration(rt.uptime_seconds):"不可用"],["CPU 使用率",cpu,"mono"],["平均负载（内核原始值）",load,"mono"],["内存",memory]])+'</div></section>'+
-      '<section class="cbi-section card"><div class="card-header cbi-section-header"><h2>蜂窝网络</h2><span class="card-note">GoAhead · AT</span></div><div class="card-body cbi-section-node">'+detailRows([["运营商",d.network_provider],["制式",String(d.sub_network_type||d.network_type||"—").replace(/_/g," ")],["频段",resideBand||d.lte_band||"—"],["PCI",d.detail_cell_pci,"mono"],["小区 ID",d.detail_cell_id,"mono"],["RSRP",formatSignal(d.lte_rsrp||d.rssi,"dBm"),"mono"],["RSRQ",formatSignal(d.detail_cell_rsrq,"dB"),"mono"],["SINR",(d.detail_cell_sinr||"—")+" dB","mono"],["WAN IPv4",d.wan_ipaddr,"mono"],["连接时间",formatDuration(d.realtime_time)]])+'</div></section>'+
+      '<section class="cbi-section card"><div class="card-header cbi-section-header"><h2>蜂窝网络</h2><span class="card-note">GoAhead · AT</span></div><div class="card-body cbi-section-node">'+detailRows([["运营商",d.network_provider],["制式",String(d.sub_network_type||d.network_type||"—").replace(/_/g," ")],["频段",resideBand||d.lte_band||"—"],["PCI",d.detail_cell_pci,"mono"],["小区 ID",d.detail_cell_id,"mono"],["RSRP",formatSignal(d.lte_rsrp||d.rssi,"dBm"),"mono"],["RSRQ",formatRsrq(d.detail_cell_rsrq),"mono"],["SINR",(d.detail_cell_sinr||"—")+" dB","mono"],["WAN IPv4",d.wan_ipaddr,"mono"],["连接时间",formatDuration(d.realtime_time)]])+'</div></section>'+
       '<section class="cbi-section card"><div class="card-header cbi-section-header"><h2>网络</h2><span class="card-note">GoAhead · ARP</span></div><div class="card-body cbi-section-node compact"><table class="raw-table"><tbody><tr><th>LAN IPv4</th><td class="mono">'+esc(d.lan_ipaddr||"—")+'</td></tr></tbody></table><div class="table-wrap"><table class="table responsive"><thead><tr><th>主机名</th><th>IPv4 地址</th><th>MAC 地址</th><th>剩余租期</th></tr></thead><tbody>'+clientRows+'</tbody></table></div></div></section>'+
       '<section class="cbi-section card"><div class="card-header cbi-section-header"><h2>实时流量</h2><span class="card-note">5 秒采样</span></div><div class="traffic-wrap" id="traffic-graph">'+trafficGraph(state.history)+'</div><div class="table-wrap traffic-table-wrap"><table class="traffic-table"><thead><tr><th>方向</th><th>当前速率</th><th>累计流量</th></tr></thead><tbody><tr><th><i class="traffic-key rx"></i>下载</th><td class="mono" data-live="realtime_rx_thrpt" data-format="speed">'+esc(formatSpeed(d.realtime_rx_thrpt))+'</td><td class="mono">'+esc(formatBytes(d.realtime_rx_bytes))+'</td></tr><tr><th><i class="traffic-key tx"></i>上传</th><td class="mono" data-live="realtime_tx_thrpt" data-format="speed">'+esc(formatSpeed(d.realtime_tx_thrpt))+'</td><td class="mono">'+esc(formatBytes(d.realtime_tx_bytes))+'</td></tr></tbody></table></div></section>'+
       '</div>';
@@ -574,7 +583,7 @@
         ["PCI",d.detail_cell_pci,"mono"],
         ["小区 ID",d.detail_cell_id,"mono"],
         ["RSRP",formatSignal(d.lte_rsrp||d.rssi,"dBm"),"mono"],
-        ["RSRQ",formatSignal(d.detail_cell_rsrq,"dB"),"mono"],
+        ["RSRQ",formatRsrq(d.detail_cell_rsrq),"mono"],
         ["SINR",(d.detail_cell_sinr||"—")+" dB","mono"]
       ])+'</div></section>'+
       '<section class="cbi-section card"><div class="card-header cbi-section-header"><h2>SIM 卡</h2><span class="card-note">'+(simOk?"已就绪":"未检测到")+'</span></div><div class="card-body cbi-section-node">'+detailRows([
@@ -707,7 +716,7 @@
     state.cache.diagnostics=d;
     return pageHead("诊断","",'<button class="btn btn-ghost" data-action="refresh">'+icon("refresh",14)+'刷新</button>')+
       '<div class="grid cols-3"><section class="card span-2"><div class="card-header"><h2>AT 命令终端</h2><span class="badge orange">root / modem</span></div><div class="card-body"><div class="callout warning" style="margin-bottom:18px">'+icon("warning",16)+'<div>AT 命令会直接发送给基带。仅执行你理解的命令；错误命令可能中断移动网络。</div></div><form data-form="at"><div class="field"><label>AT 命令</label><div style="display:flex;gap:9px"><input class="input mono" name="at_cmd" required value="AT" placeholder="AT+CSQ"><button class="btn btn-primary" type="submit">执行</button></div></div><div class="field" style="margin-top:16px"><label>响应</label><textarea class="textarea mono" id="at-output" rows="15" readonly placeholder="命令响应将显示在这里…"></textarea></div><div class="form-actions"><button class="btn btn-muted" data-action="at-clear" type="button">清空输出</button></div></form></div></section>'+
-      '<section class="card"><div class="card-header"><h2>运行快照</h2><span class="badge '+(d.loginfo==="ok"?"green":"red")+'">'+esc(d.loginfo||"未知")+'</span></div><div class="card-body">'+detailRows([["基带状态",d.modem_main_state],["数据会话",d.ppp_status],["网络制式",d.sub_network_type||d.network_type],["WAN",d.wan_ipaddr],["LAN",d.lan_ipaddr],["Cell ID",d.detail_cell_id||d.cell_id],["PCI",d.detail_cell_pci],["RSRP",formatSignal(d.lte_rsrp||d.rssi,"dBm")],["RSRQ",formatSignal(d.detail_cell_rsrq,"dB")],["SINR",(d.detail_cell_sinr||"—")+" dB"]])+'</div></section></div>';
+      '<section class="card"><div class="card-header"><h2>运行快照</h2><span class="badge '+(d.loginfo==="ok"?"green":"red")+'">'+esc(d.loginfo||"未知")+'</span></div><div class="card-body">'+detailRows([["基带状态",d.modem_main_state],["数据会话",d.ppp_status],["网络制式",d.sub_network_type||d.network_type],["WAN",d.wan_ipaddr],["LAN",d.lan_ipaddr],["Cell ID",d.detail_cell_id||d.cell_id],["PCI",d.detail_cell_pci],["RSRP",formatSignal(d.lte_rsrp||d.rssi,"dBm")],["RSRQ",formatRsrq(d.detail_cell_rsrq)],["SINR",(d.detail_cell_sinr||"—")+" dB"]])+'</div></section></div>';
   }
 
   function sleep(ms) { return new Promise(function(resolve){setTimeout(resolve,ms);}); }
