@@ -1,4 +1,4 @@
-# LuCI Argon 风格 CPE 后台
+# HAIER 3ES3C LuCI Argon 后台
 
 这是为当前 GoAhead / WIFIAdmin CPE 重写的轻量管理后台。界面参考上游 `luci-theme-argon` 的真实 LuCI 结构与视觉，不依赖 Vue、CDN 或外部字体。
 
