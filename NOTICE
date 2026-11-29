@@ -1,0 +1,15 @@
+CPE LuCI Argon
+Copyright 2026 Dylan-rev and contributors
+
+Licensed under the Apache License, Version 2.0.
+
+This project includes visual design references and assets derived from
+jerrykuku/luci-theme-argon, commit
+5d6a6e8b86ea9aee0f3cbb9637f9140414153a45.
+
+luci-theme-argon is Copyright Jerrykuku and contributors and is distributed
+under the Apache License, Version 2.0. Its license text is retained in
+ARGON-LICENSE.
+
+This project is not affiliated with or endorsed by OpenWrt, LuCI, Jerrykuku,
+or the device manufacturer.

@@ -1,0 +1,26 @@
+name: Verify
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript
+        run: node --check app/app.js
+      - name: Check shell scripts
+        run: |
+          for file in ./*.sh ./device/*.sh; do
+            sh -n "$file"
+          done
+      - name: Verify deployment checksums
+        run: shasum -a 256 -c SHA256SUMS
