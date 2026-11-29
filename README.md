@@ -6,6 +6,8 @@
 
 ## 截图
 
+![状态概览](docs/overview.png)
+
 ![登录页](docs/login.png)
 
 ## 已验证设备
@@ -17,9 +19,6 @@
 | 固件 | `M23L_V1.2_XP_FM_HAIER_3ES3C_C19P002` |
 | 架构与内核 | ARMv7 / `3.4.110-rt140` |
 | Web 服务 | GoAhead `Demo-Webs` |
-| Web 目录 | `/etc_ro/web` |
-| 可写分区 | `/mnt/userdata`（JFFS2） |
-| 原厂接口 | `/goform/goform_get_cmd_process`、`/goform/goform_set_cmd_process` |
 
 只在这台机器上测过，其他 ZTE 方案的 MIFI 可能能用，没试过。
 
@@ -61,11 +60,15 @@ adb shell 'sh /mnt/userdata/argon/enable-boot-hook.sh'
 adb shell 'sh /mnt/userdata/argon/disable-boot-hook.sh'
 ```
 
-这两个脚本会保存 `path_sh`，已经在实机上做过完整重启测试。
+这两个脚本会保存 `path_sh`，重启后实测有效。
 
 ## 已知问题 / 注意事项
 
 系统信息从 `/proc` 和 `nv` 读取，蜂窝网络数据走原厂 goform 接口；原厂客户端列表不带 IP 时，会按 MAC 从 ARP 表里补。不同固件的字段名和返回格式可能不一样，遇到空值要先对照原后台返回的数据。
+
+这版固件的 `/proc/loadavg` 经常在 37 左右，主要是基带和驱动线程长期处在 D 状态，不等于 CPU 跑满；看负载时可以一起看页面里的 CPU 使用率。
+
+原厂客户端列表只给主机名和 MAC。设备刚连上或 ARP 记录过期时，IP 一栏可能暂时显示为 `—`。
 
 别把管理页暴露到公网。AT 命令、锁小区和修改 IMEI 都会直接改设备，执行前先确认参数。
 
